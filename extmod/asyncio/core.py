@@ -98,17 +98,25 @@ class IOQueue:
         self._enqueue(s, 1)
 
     def remove(self, task, /):
+        # Only drop the task's own slot: another task may wait for the
+        # other direction on the same stream.
         while True:
-            del_s = None
+            sm = None
             for k in self.map:  # Iterate without allocating on the heap
-                q0, q1, s = self.map[k]
-                if q0 is task or q1 is task:
-                    del_s = s
+                sm = self.map[k]
+                if sm[0] is task or sm[1] is task:
                     break
-            if del_s is not None:
-                self._dequeue(s)
-            else:
+                sm = None
+            if sm is None:
                 break
+            if sm[0] is task:
+                sm[0] = None
+            if sm[1] is task:
+                sm[1] = None
+            if sm[0] is None and sm[1] is None:
+                self._dequeue(sm[2])
+            else:
+                self.poller.modify(sm[2], select.POLLIN if sm[0] is not None else select.POLLOUT)
 
     def wait_io_event(self, dt, /):
         for s, ev in self.poller.ipoll(dt):
