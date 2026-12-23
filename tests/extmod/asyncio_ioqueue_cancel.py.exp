@@ -1,0 +1,28 @@
+cancel reader victim first
+polled 5
+cancelled
+polled 4
+written
+cancelled
+polled 0
+cancel writer victim first
+polled 5
+cancelled
+polled 1
+read b'data'
+cancelled
+polled 0
+cancel reader survivor first
+polled 5
+cancelled
+polled 4
+written
+cancelled
+polled 0
+cancel writer survivor first
+polled 5
+cancelled
+polled 1
+read b'data'
+cancelled
+polled 0
